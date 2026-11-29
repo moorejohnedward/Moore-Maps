@@ -21,6 +21,8 @@ jobs:
           python-version: '3.12'
       - name: Install
         run: python -m pip install -r requirements.txt
+      - name: Updater safety test (fingerprint must be present and match)
+        run: python tests/updater_test.py
       - name: Make a sample map
         run: |
           python tests/make_sample.py sample.png

@@ -1,5 +1,8 @@
 # Changelog - Moore Maps
 
+## v0.2.1 - Nov 29, 2026 (Safer updates)
+- **Updates must pass their safety check.** The updater now refuses any release that has no SHA-256 fingerprint, or whose fingerprint is empty, unreadable or doesn't match the download. Before, a release published without its fingerprint file would have installed unchecked.
+
 ## v0.2.0 - Nov 15, 2026 (Print up to 1200 dpi, shorter titles)
 - **Shorter, generic titles.** The picture's file name no longer goes into the map title (it stays "TRAINING AREA" unless you type your own, and long titles are trimmed to 28 characters). The line under the title is now just "TRAINING MAP • NOT FOR NAVIGATION". Packet pages are titled "LAND NAV EXERCISE", "TERRAIN FEATURES" and "ANSWER SHEET", and exported files are named like "Training Area MM 001 - student map.png".
 - **New print qualities: 600, 800 and 1200 dpi** (plus the existing 150-400). Pick them under Export > Print quality.
