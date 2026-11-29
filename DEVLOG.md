@@ -48,3 +48,19 @@ Each entry records what was built, why, and the concepts behind it. The Git comm
 - **PDF kept vector:** maps, lines and text in the PDF are resolution-independent; only shading/photo layers are embedded at 300 dpi, which keeps the file small.
 
 **Concepts:** raster vs. vector graphics; pixels = inches x dpi; memory cost of images (width x height x 3 bytes for RGB); tiling to bound memory; reading system memory through the Windows API with ctypes.
+
+---
+
+## 2026-11-29: v0.2.1, updater fails closed (security review)
+
+**Why:** security review of all of John's apps (same standard as kht-checkin). The updater checked the SHA-256 fingerprint only when the release had one: a release missing `MooreMaps.exe.sha256` (or with an empty file) would have installed without any check.
+
+**Changed**
+- `check()` no longer offers a release that has no fingerprint file.
+- `download_and_install()` fails closed: the fingerprint must be a full 64-character SHA-256 that matches the download, or the new file is deleted and nothing changes.
+- New `tests/updater_test.py` (offline, fake network) proves a missing, empty, short or wrong fingerprint is refused and a correct one installs. It runs in the Build check on every push. The old updater fails this test.
+- Added `CLAUDE.md` (security rules for AI-assisted work on this repo) and `.claude/settings.json` (blocks reading key files, force pushes, `--no-verify` and `sudo`).
+
+**Concepts**
+- Fail open vs. fail closed: when a safety check can't run, a fail-closed design refuses instead of skipping the check.
+- A fingerprint published next to the download proves the file arrived intact, not who made it. Proving who made it needs a signature from a key that never touches GitHub (planned: see the security plan).

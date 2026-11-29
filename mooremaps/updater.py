@@ -114,8 +114,8 @@ def check(timeout: float = 15, quiet: bool = True) -> UpdateInfo | None:
             size = int(a.get("size") or 0)
         elif name == SHA_ASSET.lower():
             sha_url = a.get("browser_download_url")
-    if not exe_url:
-        return None
+    if not exe_url or not sha_url:
+        return None  # no fingerprint published: never offer an update that can't be checked
     return UpdateInfo(latest, data.get("tag_name", ""), data.get("body") or "", exe_url, size, sha_url,
                       data.get("html_url") or f"https://github.com/{GITHUB_OWNER}/{GITHUB_REPO}/releases")
 
@@ -169,16 +169,19 @@ def download_and_install(info: UpdateInfo, progress=None):
     if info.size and os.path.getsize(new_file) != info.size:
         os.remove(new_file)
         raise IOError("The download was incomplete. Please try again.")
+    # Fail closed: no fingerprint, an unreadable one, or a mismatch all stop the install.
+    expected = ""
     if info.sha256_url:
         with _get(info.sha256_url) as r:
-            expected = r.read().decode("ascii", "ignore").split()[0].strip().lower()
-        h = hashlib.sha256()
-        with open(new_file, "rb") as f:
-            for block in iter(lambda: f.read(1024 * 1024), b""):
-                h.update(block)
-        if expected and h.hexdigest().lower() != expected:
-            os.remove(new_file)
-            raise IOError("The download didn't pass its safety check, so it wasn't installed.")
+            parts = r.read(4096).decode("ascii", "ignore").split()
+        expected = parts[0].strip().lower() if parts else ""
+    h = hashlib.sha256()
+    with open(new_file, "rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+    if len(expected) != 64 or h.hexdigest().lower() != expected:
+        os.remove(new_file)
+        raise IOError("The download didn't pass its safety check, so it wasn't installed.")
 
     # 3) Swap: move the running exe out of the way, move the new one in.
     if os.path.exists(old_file):
